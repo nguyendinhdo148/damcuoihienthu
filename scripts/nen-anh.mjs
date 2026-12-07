@@ -37,7 +37,7 @@ function listImages() {
 const files = listImages()
 if (files.length === 0) {
   // Ví dụ: deploy từ git, nơi không có ảnh gốc. Dùng ảnh đã nén sẵn.
-  if (!fs.existsSync(MANIFEST)) fs.writeFileSync(MANIFEST, '{"album":[]}\n')
+  if (!fs.existsSync(MANIFEST)) fs.writeFileSync(MANIFEST, '{"album":[],"album_ngang":[]}\n')
   console.log('[ảnh] Không có ảnh gốc, giữ nguyên ảnh đã nén.')
   process.exit(0)
 }
@@ -50,10 +50,10 @@ try {
   // lần chạy đầu tiên
 }
 const cached = new Map(
-  [...(previous.album ?? []), ...Object.values(previous).filter((v) => v?.id)].map((e) => [e.id, e]),
+  Object.values(previous).flat().filter((e) => e?.id).map((e) => [e.id, e]),
 )
 
-const manifest = { album: [] }
+const manifest = { album: [], album_ngang: [] }
 const keep = new Set()
 let before = 0
 let after = 0
@@ -63,23 +63,25 @@ for (const file of files) {
   const stat = fs.statSync(full)
   before += stat.size
 
-  // Tên thư mục quyết định ảnh dùng ở đâu: bia, chu-re, co-dau, album, qr
+  // Tên thư mục quyết định ảnh dùng ở đâu: bia, chu-re, co-dau, album, album_ngang
   const name = file.split('/')[0]
-  if (!['bia', 'chu-re', 'co-dau', 'album', 'qr'].includes(name)) {
-    console.warn(`[ảnh] Bỏ qua ${file}: hãy bỏ vào một trong các thư mục bia, chu-re, co-dau, album, qr.`)
+  if (!['bia', 'chu-re', 'co-dau', 'album', 'album_ngang'].includes(name)) {
+    console.warn(`[ảnh] Bỏ qua ${file}: hãy bỏ vào một trong các thư mục bia, chu-re, co-dau, album, album_ngang.`)
     continue
   }
-  const inAlbum = name === 'album'
+  const inAlbum = name === 'album' || name === 'album_ngang'
   if (manifest[name] && !inAlbum) {
     console.warn(`[ảnh] Bỏ qua ${file}: mục "${name}" chỉ dùng 1 ảnh.`)
     continue
   }
 
-  const isQr = !inAlbum && name === 'qr'
-  const id = createHash('sha1')
+  // Tên file xuất ra: <tên ảnh>-<mã>-<rộng>.webp. Mã đổi khi ảnh đổi nên trình duyệt không giữ ảnh cũ.
+  const slug = path.parse(file).name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  const hash = createHash('sha1')
     .update(`${file}|${stat.size}|${stat.mtimeMs}|${WIDTHS}|${QUALITY}|${VERSION}`)
     .digest('hex')
-    .slice(0, 10)
+    .slice(0, 8)
+  const id = `${slug}-${hash}`
 
   let entry = cached.get(id)
   const outputs = (e) => [...e.sizes.map((s) => s.file), ...(e.og ? [e.og] : [])]
@@ -87,12 +89,11 @@ for (const file of files) {
     try {
       const { width, height } = (await open(full).metadata()).autoOrient
       const sizes = []
-      const targets = isQr ? [900] : WIDTHS
-      for (const w of new Set(targets.map((t) => Math.min(t, width)))) {
+      for (const w of new Set(WIDTHS.map((t) => Math.min(t, width)))) {
         const out = `${id}-${w}.webp`
         await open(full)
           .resize({ width: w })
-          .webp({ quality: isQr ? 92 : QUALITY, effort: 5, smartSubsample: true })
+          .webp({ quality: QUALITY, effort: 5, smartSubsample: true })
           .toFile(path.join(OUT, out))
         sizes.push({ file: out, w })
       }
@@ -118,7 +119,7 @@ for (const file of files) {
     keep.add(f)
     after += fs.statSync(path.join(OUT, f)).size
   }
-  if (inAlbum) manifest.album.push(entry)
+  if (inAlbum) manifest[name].push(entry)
   else manifest[name] = entry
 }
 

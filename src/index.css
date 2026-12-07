@@ -260,7 +260,7 @@ p {
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  object-position: 50% 78%;
+  object-position: 50% 15%; /* số nhỏ hơn: hình xích xuống */
   border-radius: 999px 999px 0 0;
   box-shadow:
     0 0 0 10px #fff,
@@ -317,15 +317,31 @@ p {
   padding-block: clamp(52px, 14vw, 72px);
 }
 
-.person-photo {
-  width: 100%;
+.person-arch {
+  overflow: hidden;
   aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 25%;
   border-radius: 200px 200px 4px 4px;
   box-shadow:
     0 0 0 8px #fff,
     0 4px 18px 8px rgb(60 72 64 / 18%);
+}
+
+.person-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+/* Chú rể: lấy sát mép trên ảnh để đầu không chạm vòm */
+.person-arch.chu-re img {
+  object-position: 50% 0;
+}
+
+/* Phóng to ảnh cô dâu: đổi số scale để to nhỏ */
+.person-arch.co-dau img {
+  transform: scale(2.3);
+  transform-origin: 46% 60%; /* số đầu nhỏ hơn: cô dâu sang phải */
 }
 
 .person-flowers {
@@ -351,6 +367,13 @@ p {
   color: var(--sage);
   font-size: clamp(2.7rem, 2rem + 2.6vw, 3.6rem);
   line-height: 1.3;
+}
+
+.person-saint {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 500;
 }
 
 .parents {
@@ -423,6 +446,19 @@ p {
   line-height: 1.4;
 }
 
+.event-time span {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.event-time {
+  font-size: 1.15rem;
+}
+
+.events h3 {
+  color: var(--sage);
+}
+
 .events a {
   display: inline-block;
   padding: 0.5rem 0;
@@ -460,6 +496,14 @@ p {
   grid-area: 1 / 1;
 }
 
+.calendar-party {
+  width: 2.2rem;
+  height: 2.2rem !important;
+  margin: auto;
+  border: 1.5px solid var(--sage);
+  border-radius: 50%;
+}
+
 .calendar-day {
   color: #fff;
 }
@@ -487,14 +531,6 @@ p {
 
 .album-more {
   margin-top: 1rem;
-}
-
-.text-button {
-  padding: 0.6rem;
-  border: 0;
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .slider-stage {
@@ -531,6 +567,16 @@ p {
   object-fit: cover;
   pointer-events: none;
   -webkit-touch-callout: none;
+}
+
+/* Album ảnh ngang */
+.slider-wide .slider-stage {
+  height: clamp(270px, 38vw, 500px);
+}
+
+.slider-wide .slider-card {
+  width: 330px;
+  height: 220px;
 }
 
 /* Khung kính ở giữa */
@@ -641,46 +687,6 @@ p {
   }
 }
 
-.album {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-auto-flow: dense;
-  gap: 8px;
-  max-width: var(--width);
-  margin: 2rem auto 0;
-  padding: 0 24px;
-  box-sizing: content-box;
-}
-
-.album button {
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: hidden;
-}
-
-.album img {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
-  transition: transform 0.6s;
-}
-
-.album .wide {
-  grid-column: 1 / -1;
-}
-
-.album .wide img {
-  aspect-ratio: 3 / 2;
-}
-
-@media (hover: hover) {
-  .album button:hover img {
-    transform: scale(1.03);
-  }
-}
-
 .lightbox {
   width: 100vw;
   height: 100vh;
@@ -744,7 +750,7 @@ p {
   padding: 0.1rem 0.8rem;
 }
 
-/* Xác nhận, mừng cưới */
+/* Xác nhận tham dự */
 .reply {
   display: grid;
   gap: 4rem;
@@ -769,19 +775,20 @@ p {
   padding: 0.35rem 0;
 }
 
-.gift img {
-  width: 260px;
-  margin: 1.4rem auto 0;
-}
-
 .footer {
   padding: 2rem 24px 6rem;
   text-align: center;
 }
 
 .footer .script {
-  font-size: 2.6rem;
+  font-size: clamp(1.7rem, 9.4vw, 4.4rem);
+  white-space: nowrap;
   line-height: 1.4;
+}
+
+.footer .script + p {
+  margin-top: 0.4rem;
+  font-size: 1.7rem;
 }
 
 /* Khung trống khi chưa có ảnh */
@@ -792,12 +799,6 @@ p {
   background: #f9dfe4;
   color: var(--muted);
   text-align: center;
-}
-
-.qr-empty {
-  width: 260px;
-  height: 260px;
-  margin: 1.4rem auto 0;
 }
 
 .footer.flowers {
@@ -854,13 +855,6 @@ p {
   }
 }
 
-@media (min-width: 700px) {
-  .album {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-}
-
 @media (max-width: 859px) {
   /* Điện thoại: không để hoa nằm dưới chữ */
   .hero > .bl {
@@ -910,7 +904,6 @@ p {
   }
 
   .couple,
-  .reply,
   .when-body {
     grid-template-columns: 1fr 1fr;
   }
@@ -930,18 +923,10 @@ p {
   }
 }
 
-.footer .script {
-  text-wrap: balance;
-}
-
 .hero:not(:has(.hero-photo)) {
   grid-template-columns: 1fr;
   min-height: 100vh;
   align-content: center;
-}
-
-.reply:not(:has(.gift)) {
-  grid-template-columns: 1fr;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -950,8 +935,49 @@ p {
   }
 
   .gate-leaf,
-  .gate-card,
-  .album img {
+  .gate-card {
     transition: none;
+  }
+}
+
+.parents p {
+  text-wrap: balance;
+}
+
+/* Điện thoại: chú rể, cô dâu chung một hàng, chữ không rớt dòng */
+@media (max-width: 859px) {
+  .couple {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-inline: -16px; /* nới sát mép màn hình để hai khung to hơn */
+  }
+
+  .person-frame {
+    width: min(70%, 300px);
+    padding-block: clamp(30px, 8vw, 70px);
+  }
+
+  .person-arch {
+    box-shadow:
+      0 0 0 5px #fff,
+      0 3px 12px 5px rgb(60 72 64 / 18%);
+  }
+
+  .person-rank,
+  .person-saint {
+    font-size: clamp(0.8rem, 3.6vw, 1rem);
+  }
+
+  .person h3 .script {
+    font-size: clamp(1.15rem, 6.2vw, 2.4rem);
+    white-space: nowrap;
+  }
+
+  .person .parents {
+    font-size: clamp(0.6rem, 2.9vw, 0.95rem);
+  }
+
+  .person .parents strong {
+    white-space: nowrap;
   }
 }

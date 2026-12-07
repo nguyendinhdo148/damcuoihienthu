@@ -9,7 +9,7 @@ function meta() {
     name: 'thiep-cuoi-meta',
     transformIndexHtml(html) {
       const { groom, bride, date, lunar } = config
-      const title = `Thiệp cưới ${groom.name} & ${bride.name}`.replace('&', '&amp;')
+      const title = `Thiệp cưới ${bride.name} & ${groom.name}`.replace('&', '&amp;')
       const [y, m, d] = date.slice(0, 10).split('-')
       const description = `Trân trọng kính mời quý khách đến dự lễ cưới ngày ${d}.${m}.${y}. ${lunar}`
       const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL

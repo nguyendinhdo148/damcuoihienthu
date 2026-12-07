@@ -6,12 +6,20 @@ import Slider3D from './Slider3D'
 const { groom, bride, events, rsvp } = config
 const showEmpty = config.showEmptyFrames
 const weddingTime = new Date(`${config.date}:00+07:00`).getTime()
-const [year, month, day] = config.date.slice(0, 10).split('-').map(Number)
-const weekday = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][
-  new Date(year, month - 1, day).getDay()
-]
 const pad = (n) => String(n).padStart(2, '0')
-const dateText = `${pad(day)}.${pad(month)}.${year}`
+const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
+const parseDate = (iso) => iso.slice(0, 10).split('-').map(Number)
+// '2027-01-02' -> 'Thứ Bảy, 02.01.2027'
+const formatDate = (iso) => {
+  const [y, m, d] = parseDate(iso)
+  return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]}, ${pad(d)}.${pad(m)}.${y}`
+}
+const [year, month, day] = parseDate(config.date)
+// Các ngày tiệc khác trong cùng tháng, khoanh thêm trên lịch
+const partyDays = events
+  .map((e) => parseDate(e.date))
+  .filter(([y, m, d]) => y === year && m === month && d !== day)
+  .map(([, , d]) => d)
 const formatPhone = (p) => p.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')
 
 // Tên khách lấy từ link: ...?khach=Anh Minh
@@ -60,7 +68,7 @@ function Gate({ opening, onOpen }) {
         <p className="gate-guest">{guest || 'Quý khách'}</p>
         <p>đến chung vui cùng</p>
         <p className="gate-names">
-          {groom.name} <span>&amp;</span> {bride.name}
+          {bride.name} <span>&amp;</span> {groom.name}
         </p>
         <button className="button" onClick={onOpen} autoFocus disabled={opening}>
           Mở thiệp
@@ -98,19 +106,19 @@ function Hero() {
           className="hero-photo"
           image={images.bia}
           folder="bia"
-          alt={`Ảnh cưới của ${groom.name} và ${bride.name}`}
+          alt={`Ảnh cưới của ${bride.name} và ${groom.name}`}
           sizes="(min-width: 860px) 50vw, 100vw"
           eager
         />
       </div>
       <div className="hero-text">
         <h1>
-          <span>{groom.name}</span>
-          <span className="amp">&amp;</span>
           <span>{bride.name}</span>
+          <span className="amp">&amp;</span>
+          <span>{groom.name}</span>
         </h1>
         <p className="hero-date">
-          {weekday}, {dateText}
+          {formatDate(config.date)}
         </p>
       </div>
     </header>
@@ -122,18 +130,23 @@ function Person({ person, title, folder, side }) {
     <article className="person">
       {(images[folder] || showEmpty) && (
         <div className="person-frame">
-          <Photo
-            className="person-photo"
-            image={images[folder]}
-            folder={folder}
-            alt={`${title} ${person.fullName}`}
-            sizes="(min-width: 860px) 360px, 66vw"
-          />
+          <div className={`person-arch ${folder}`}>
+            <Photo
+              className="person-photo"
+              image={images[folder]}
+              folder={folder}
+              alt={`${title} ${person.fullName}`}
+              sizes="(min-width: 860px) 800px, 140vw"
+            />
+          </div>
           <img className="person-flowers" src="nen/khung-hoa.webp" alt="" width="1040" height="1220" loading="lazy" />
         </div>
       )}
       <p className="person-rank">{person.rank}</p>
-      <h3 className="script">{person.fullName}</h3>
+      <h3>
+        {person.saint && <span className="person-saint">{person.saint}</span>}
+        <span className="script">{person.fullName}</span>
+      </h3>
       <div className="parents">
         <p>{side}</p>
         <p>
@@ -153,11 +166,11 @@ function Couple() {
       <h2>
         Trân trọng báo tin
         <br />
-        lễ&nbsp;tân&nbsp;hôn của con chúng tôi
+        lễ vu&nbsp;quy và tân&nbsp;hôn của con chúng tôi
       </h2>
       <div className="couple">
-        <Person person={groom} title="Chú rể" side="Con ông bà" folder="chu-re" />
-        <Person person={bride} title="Cô dâu" side="Con ông bà" folder="co-dau" />
+        <Person person={groom} title="Chú rể" side="Con của" folder="chu-re" />
+        <Person person={bride} title="Cô dâu" side="Con của" folder="co-dau" />
       </div>
     </section>
   )
@@ -200,7 +213,7 @@ function Calendar() {
       <p className="calendar-title">
         Tháng {month} năm {year}
       </p>
-      <div className="calendar-grid" aria-label={`Ngày cưới ${dateText}`}>
+      <div className="calendar-grid" aria-label={`Ngày cưới ${formatDate(config.date)}`}>
         {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
           <span key={d} className="calendar-head">
             {d}
@@ -218,7 +231,9 @@ function Calendar() {
               <span>{i + 1}</span>
             </strong>
           ) : (
-            <span key={i}>{i + 1}</span>
+            <span key={i} className={partyDays.includes(i + 1) ? 'calendar-party' : undefined}>
+              {i + 1}
+            </span>
           ),
         )}
       </div>
@@ -238,10 +253,12 @@ function When() {
           <div className="events">
             {events.map((e) => (
               <article key={e.title}>
-                <p className="event-time">{e.time}</p>
                 <h3>{e.title}</h3>
+                <p className="event-time">
+                  {e.time} <span>{formatDate(e.date)}</span>
+                </p>
                 <p>{e.place}</p>
-                <p className="muted">{e.address}</p>
+                {e.address && <p className="muted">{e.address}</p>}
                 {e.map && (
                   <a href={e.map} target="_blank" rel="noreferrer">
                     Xem chỉ đường
@@ -257,10 +274,9 @@ function When() {
   )
 }
 
-function Lightbox({ index, onChange, onClose }) {
+function Lightbox({ photos, index, onChange, onClose }) {
   const dialog = useRef(null)
   const touchX = useRef(null)
-  const photos = images.album
   const go = (step) => onChange((index + step + photos.length) % photos.length)
 
   useEffect(() => {
@@ -320,14 +336,13 @@ function DemoSlider() {
   )
 }
 
-function Album() {
+// wide: album ảnh ngang (anh-goc/album_ngang), nằm ngay dưới album chính
+function Album({ photos, wide }) {
   const [index, setIndex] = useState(null)
-  const [showAll, setShowAll] = useState(false)
-  const photos = images.album
-  if (!photos.length && !showEmpty) return null
+  if (!photos.length && (wide || !showEmpty)) return null
   return (
-    <section className="album-section">
-      <h2>Album ảnh cưới</h2>
+    <section className="album-section" aria-label={wide ? 'Album ảnh ngang' : undefined}>
+      {!wide && <h2>Album ảnh cưới</h2>}
       {photos.length === 0 ? (
         <>
           <DemoSlider />
@@ -337,38 +352,16 @@ function Album() {
         <>
           <Slider3D
             count={photos.length}
+            wide={wide}
             viewing={index}
             onOpen={setIndex}
             renderPhoto={(i, kind) => (
-              <Photo image={photos[i]} alt="" sizes={kind === 'lens' ? '300px' : '220px'} />
+              <Photo image={photos[i]} alt="" sizes={wide ? (kind === 'lens' ? '(min-width: 700px) 520px, 70vw' : '330px') : kind === 'lens' ? '300px' : '220px'} />
             )}
           />
-          <p className="album-more">
-            <button className="text-button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-              {showAll ? 'Thu gọn' : `Xem tất cả ${photos.length} ảnh`}
-            </button>
-          </p>
         </>
       )}
-      {showAll && (
-        <div className="album">
-          {photos.map((image, i) => (
-            <button
-              key={image.id}
-              className={image.w > image.h ? 'wide' : undefined}
-              onClick={() => setIndex(i)}
-              aria-label={`Phóng to ảnh ${i + 1}`}
-            >
-              <Photo
-                image={image}
-                alt={`Ảnh cưới ${i + 1}`}
-                sizes={image.w > image.h ? '(min-width: 1100px) 1080px, 100vw' : '(min-width: 1100px) 360px, (min-width: 700px) 33vw, 50vw'}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-      {index !== null && <Lightbox index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
+      {index !== null && <Lightbox photos={photos} index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
     </section>
   )
 }
@@ -389,8 +382,8 @@ function Reply() {
         )}
         <ul className="phones">
           {[
-            ['Chú rể', groom],
             ['Cô dâu', bride],
+            ['Chú rể', groom],
           ].map(
             ([role, p]) =>
               p.phone && (
@@ -401,18 +394,6 @@ function Reply() {
           )}
         </ul>
       </div>
-      {(images.qr || showEmpty) && (
-        <div className="gift">
-          <h2>Mừng cưới</h2>
-          {images.qr ? (
-            <a href={`anh/${images.qr.sizes.at(-1).file}`} target="_blank" rel="noreferrer" aria-label="Mở mã QR kích thước lớn">
-              <Photo image={images.qr} alt="Mã QR chuyển khoản mừng cưới" sizes="260px" contain />
-            </a>
-          ) : (
-            <Photo className="qr-empty" folder="qr" />
-          )}
-        </div>
-      )}
     </section>
   )
 }
@@ -440,12 +421,13 @@ export default function App() {
         <Hero />
         <Couple />
         <When />
-        <Album />
+        <Album photos={images.album} />
         <Reply />
+        <Album photos={images.album_ngang ?? []} wide />
         <footer className="footer flowers">
           <Blooms corners="bl br" />
           <p className="script">
-            {groom.name} &amp; {bride.name}
+            {bride.name} &amp; {groom.name}
           </p>
           <p>Trân trọng cảm ơn</p>
         </footer>

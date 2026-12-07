@@ -4,14 +4,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 const SPEED = 0.3 // số ảnh mỗi giây khi tự chạy
 const FOLLOW = 8 // độ bám khi kéo, càng lớn càng nhanh
 const IDLE_MS = 4000 // khách kéo xong, nghỉ bao lâu thì tự chạy lại
+// Góc giữa hai ảnh x số ảnh mỗi bên phải dưới 1.57 (90 độ), quá là ảnh lật ra sau
 const SIDE = 9 // số ảnh mỗi bên
+const SIDE_WIDE = 6 // số ảnh mỗi bên, album ảnh ngang
 const LENS_SIDE = 2
 
 const mod = (n, m) => ((n % m) + m) % m
 const range = (center, side) => Array.from({ length: side * 2 + 1 }, (_, i) => center - side + i)
 
 // renderPhoto(index, 'lens' | 'card') trả về ảnh; viewing là ảnh đang phóng to (hoặc null)
-export default function Slider3D({ count, renderPhoto, onOpen, viewing = null }) {
+export default function Slider3D({ count, renderPhoto, onOpen, viewing = null, wide = false }) {
+  const side = wide ? SIDE_WIDE : SIDE
   const reduced = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches)
   // Vị trí chạy vô hạn (âm hoặc dương), ảnh thật = mod(vị trí, count).
   // Nhờ vậy chỉ cần dựng các ảnh quanh tâm, album dài cũng không nặng.
@@ -33,25 +36,27 @@ export default function Slider3D({ count, renderPhoto, onOpen, viewing = null })
     const mobile = w <= 700
     const fit = Math.max(w, 320) / 1440
 
-    const lensWidth = mobile ? Math.min(286, w * 0.48) : Math.min(300, Math.max(220, w * 0.24))
+    const cardWidth = wide ? 330 : 220
+    let lensWidth = mobile ? Math.min(286, w * 0.48) : Math.min(300, Math.max(220, w * 0.24))
+    if (wide) lensWidth = mobile ? w * 0.7 : Math.min(520, w * 0.4)
     lens.current.style.width = `${lensWidth}px`
-    lens.current.style.height = `${(lensWidth * 300) / 220}px`
+    lens.current.style.height = `${wide ? (lensWidth * 2) / 3 : (lensWidth * 300) / 220}px`
 
     const radius = 650 * fit
     const perspective = 900 * fit
-    const base = mobile ? (lensWidth / 220) * 0.62 : 0.74 * Math.min(1.2, Math.max(0.8, fit))
+    const base = mobile ? (lensWidth / cardWidth) * 0.62 : 0.74 * Math.min(1.2, Math.max(0.8, fit))
     stage.current.style.perspective = `${perspective}px`
 
     for (const [k, el] of cards.current) {
       const d = k - position
-      const theta = d * (mobile ? 0.14 : 0.17)
+      const theta = d * (mobile ? 0.14 : 0.17) * (wide ? 1.5 : 1)
       const x = radius * Math.sin(theta)
       const z = radius * (1 - Math.cos(theta)) - 260 * fit
       const screenX = Math.abs((x * perspective) / (perspective - z))
       const scale = base * (1 + (mobile ? 0.65 : 0.9) * Math.min(1, screenX / (w / 2)) ** 3)
       el.style.transform = `translate(-50%,-50%) translateX(${x}px) translateZ(${z}px) rotateY(${-theta}rad) scale(${scale})`
       el.style.zIndex = Math.round((1 - Math.cos(theta)) * 1000)
-      el.style.opacity = Math.abs(d) > SIDE - 0.4 || screenX > w / 2 + 260 ? 0 : 1
+      el.style.opacity = Math.abs(d) > side - 0.4 || screenX > w / 2 + 260 ? 0 : 1
     }
     for (const [k, el] of slides.current) el.style.transform = `translateX(${(k - position) * 100}%)`
   }).current
@@ -158,7 +163,7 @@ export default function Slider3D({ count, renderPhoto, onOpen, viewing = null })
 
   return (
     <div
-      className="slider"
+      className={wide ? 'slider slider-wide' : 'slider'}
       role="group"
       aria-roledescription="slide ảnh"
       aria-label="Ảnh cưới"
@@ -177,7 +182,7 @@ export default function Slider3D({ count, renderPhoto, onOpen, viewing = null })
           s.current.drag = { id: e.pointerId, x: e.clientX, start: s.current.target, moved: false }
         }}
       >
-        {range(center, SIDE).map((k) => (
+        {range(center, side).map((k) => (
           <div key={k} ref={keep(cards, k)} className="slider-card" aria-hidden="true" onClick={() => open(k)}>
             {renderPhoto(mod(k, count), 'card')}
           </div>

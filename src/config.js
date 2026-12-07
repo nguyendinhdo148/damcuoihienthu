@@ -5,48 +5,61 @@ export default {
   // Cần để hiện ảnh xem trước khi gửi qua Zalo / Facebook. Trên Vercel có thể để trống.
   siteUrl: '',
 
-  groom: {
-    name: 'Thanh Thiên',
-    fullName: 'Châu Thanh Thiên',
-    rank: 'Quý nam',
-    parents: ['Châu Chí Thanh', 'Lê Thị Hồng Phượng'],
-    address: 'KP. Phú Thịnh, P. Bình Phước, T. Đồng Nai',
-    phone: '0855873979',
-  },
   bride: {
-    name: 'Hà Thu',
-    fullName: 'Hà Thị Thu',
-    rank: 'Trưởng nữ',
-    parents: ['Hà Văn Tịnh', 'Nguyễn Thị Hà'],
-    address: 'Thôn Dên Dên, X. Đồng Phú, T. Đồng Nai',
-    phone: '0862976502',
+    name: 'Hiền Thu',
+    saint: 'Maria', // tên thánh
+    fullName: 'Vũ Phạm Hiền Thu',
+    rank: 'Út nữ',
+    parents: ['Ông Đaminh Vũ Quang Thiệp', 'Bà Maria Phạm Thị Hiếu'],
+    address: 'KP. Tiến Hưng 2, P. Bình Phước, TP. Đồng Nai',
+    phone: '0353099661',
+  },
+  groom: {
+    name: 'Đại Đồng',
+    saint: 'Phêrô',
+    fullName: 'Nguyễn Đại Đồng',
+    rank: 'Trưởng nam',
+    parents: ['Ông Phêrô Nguyễn Văn Dương', 'Bà Maria Nguyễn Hồng Ngắm'],
+    address: 'KP. Tiến Hưng 2, P. Bình Phước, TP. Đồng Nai',
+    phone: '',
   },
 
-  // Ngày giờ chính, dùng cho đếm ngược và lịch (giờ Việt Nam)
-  date: '2026-04-05T09:30',
-  lunar: 'Nhằm ngày 18 tháng 02 năm Bính Ngọ',
+  // Ngày giờ hôn lễ, dùng cho đếm ngược và lịch (giờ Việt Nam)
+  date: '2027-01-02T04:45',
+  lunar: 'Hôn lễ nhằm ngày 25 tháng 11 năm Bính Ngọ',
 
+  // Các buổi lễ, tiệc. Ngày nào có ở đây thì được khoanh trên lịch.
   events: [
     {
-      title: 'Lễ tân hôn',
-      time: '09:30',
-      place: 'Tư gia nhà trai',
-      address: 'KP. Phú Thịnh, P. Bình Phước, T. Đồng Nai',
-      map: '',
+      title: 'Hôn lễ',
+      date: '2027-01-02',
+      time: '04:45',
+      place: 'Thánh đường nhà thờ Giáo xứ Tân Hưng',
+      address: '',
+      map: 'https://www.google.com/maps/search/?api=1&query=Nhà+thờ+Giáo+xứ+Tân+Hưng+ĐT741+Bình+Phước+Đồng+Nai',
     },
     {
-      title: 'Tiệc cưới',
+      title: 'Tiệc nhà gái',
+      date: '2027-01-03',
       time: '11:00',
-      place: 'Nhà hàng Thanh Hải',
-      address: 'Đường Lý Thường Kiệt, P. Bình Phước, T. Đồng Nai',
-      map: 'https://www.google.com/maps/search/?api=1&query=Nhà+hàng+Thanh+Hải+Đồng+Xoài+Bình+Phước',
+      place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
+      address: 'Hẻm 145, ĐT741, KP. Tiến Hưng 2',
+      map: 'https://www.google.com/maps/search/?api=1&query=Nhà+thờ+Giáo+xứ+Tân+Hưng+ĐT741+Bình+Phước+Đồng+Nai',
+    },
+    {
+      title: 'Tiệc nhà trai',
+      date: '2027-01-10',
+      time: '11:00',
+      place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
+      address: 'Hẻm 145, ĐT741, KP. Tiến Hưng 2',
+      map: 'https://www.google.com/maps/search/?api=1&query=Nhà+thờ+Giáo+xứ+Tân+Hưng+ĐT741+Bình+Phước+Đồng+Nai',
     },
   ],
 
   // Khách xác nhận qua Zalo / gọi điện (không cần backend)
-  rsvp: { zalo: '0855873979', deadline: '20/03/2026' },
+  rsvp: { zalo: '0353099661', deadline: '' },
 
-  // Mục nào chưa có ảnh (bìa, cô dâu, chú rể, album, QR) thì hiện khung trống.
+  // Mục nào chưa có ảnh (bìa, cô dâu, chú rể, album) thì hiện khung trống.
   // Đổi thành false để ẩn các mục đó.
   showEmptyFrames: true,
 
