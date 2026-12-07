@@ -24,6 +24,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Nền hồng đặt cả ở html: iPhone kéo quá đầu/cuối trang không lộ nền trắng */
+  background: var(--bg);
 }
 
 html.locked {
@@ -31,8 +33,7 @@ html.locked {
 }
 
 body {
-  background: var(--bg) url('/nen/giay.webp') 0 0 / 420px;
-  background-blend-mode: multiply;
+  background: var(--bg) url('/nen/giay-hong.webp') 0 0 / 420px;
   color: var(--ink);
   font-family: 'Lora Variable', Georgia, serif;
   font-size: 17px;
@@ -120,8 +121,7 @@ p {
   top: 0;
   bottom: 0;
   width: 50%;
-  background: var(--bg) url('/nen/giay.webp') 0 0 / 420px;
-  background-blend-mode: multiply;
+  background: var(--bg) url('/nen/giay-hong.webp') 0 0 / 420px;
   box-shadow: 0 0 30px rgb(60 72 64 / 22%);
   transition: transform 1.3s cubic-bezier(0.7, 0, 0.2, 1) 0.15s;
 }
@@ -340,7 +340,7 @@ p {
 
 /* Phóng to ảnh cô dâu: đổi số scale để to nhỏ */
 .person-arch.co-dau img {
-  transform: scale(2.3);
+  transform: scale(2.6);
   transform-origin: 46% 60%; /* số đầu nhỏ hơn: cô dâu sang phải */
 }
 
