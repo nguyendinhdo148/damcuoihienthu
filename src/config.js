@@ -28,7 +28,7 @@ export default {
   date: '2027-01-02T04:45',
 
   // Câu Kinh Thánh dưới lịch. Để text: '' nếu không dùng.
-  verse: { text: 'Sự gì Thiên Chúa đã phối hợp, loài người không được phân ly', ref: 'Mt 19,6' },
+  verse: { text: 'Sự gì Thiên Chúa đã kết hợp, loài người không được phân ly', ref: 'Mt 19,6' },
 
   // Các buổi lễ, tiệc. Ngày nào có ở đây thì được khoanh trên lịch.
   events: [
