@@ -127,9 +127,6 @@ function Hero() {
           <span className="amp">&amp;</span>
           <span>{groom.name}</span>
         </h1>
-        <p className="hero-date">
-          {formatDate(config.date)}
-        </p>
       </div>
     </header>
   )
@@ -176,7 +173,7 @@ function Couple() {
       <h2>
         Trân trọng báo tin
         <br />
-        lễ vu&nbsp;quy và tân&nbsp;hôn của con chúng tôi
+        lễ vu&nbsp;quy và tân&nbsp;hôn của chúng tôi
       </h2>
       <div className="couple">
         <Person person={groom} title="Chú rể" side="Con của" folder="chu-re" />

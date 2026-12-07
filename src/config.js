@@ -21,12 +21,11 @@ export default {
     rank: 'Trưởng nam',
     parents: ['Ông Phêrô Nguyễn Văn Dương', 'Bà Maria Nguyễn Hồng Ngắm'],
     address: 'KP. Tiến Hưng 2, P. Bình Phước, TP. Đồng Nai',
-    phone: '',
+    phone: '0914287620',
   },
 
   // Ngày giờ hôn lễ, dùng cho đếm ngược và lịch (giờ Việt Nam)
   date: '2027-01-02T04:45',
-  lunar: 'Hôn lễ nhằm ngày 25 tháng 11 năm Bính Ngọ',
 
   // Câu Kinh Thánh dưới lịch. Để text: '' nếu không dùng.
   verse: { text: 'Sự gì Thiên Chúa đã phối hợp, loài người không được phân ly', ref: 'Mt 19,6' },
@@ -47,7 +46,7 @@ export default {
       date: '2027-01-03',
       time: '11:00',
       place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
-      address: 'Hẻm 145, ĐT741, KP. Tiến Hưng 2',
+      address: '',
       map: 'https://www.google.com/maps/search/?api=1&query=Nhà+thờ+Giáo+xứ+Tân+Hưng+ĐT741+Bình+Phước+Đồng+Nai',
     },
     {
@@ -55,9 +54,9 @@ export default {
       icon: 'trai',
       date: '2027-01-10',
       time: '11:00',
-      place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
-      address: 'Hẻm 145, ĐT741, KP. Tiến Hưng 2',
-      map: 'https://www.google.com/maps/search/?api=1&query=Nhà+thờ+Giáo+xứ+Tân+Hưng+ĐT741+Bình+Phước+Đồng+Nai',
+      place: 'Hẻm 145, ĐT741, KP. Tiến Hưng 2',
+      address: '',
+      map: 'https://www.google.com/maps/search/?api=1&query=11.493222,106.885413',
     },
   ],
 
