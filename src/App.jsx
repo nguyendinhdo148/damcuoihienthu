@@ -210,6 +210,13 @@ function Calendar() {
   const total = new Date(year, month, 0).getDate()
   return (
     <div className="calendar">
+      {/* Thánh giá toả sáng, hai nhẫn cưới lồng nhau */}
+      <svg className="calendar-cross" viewBox="0 0 120 92" aria-hidden="true">
+        <path className="rays" d="M60 8V2M43 14l-5-6M77 14l5-6M35 28l-8-3M85 28l8-3M37 43l-7 3M83 43l7 3" />
+        <path className="cross" d="M57 14h6v14h13v6H63v28h-6V34H44v-6h13Z" />
+        <circle cx="52" cy="77" r="11" />
+        <circle cx="68" cy="77" r="11" />
+      </svg>
       <p className="calendar-title">
         Tháng {month} năm {year}
       </p>
@@ -238,6 +245,12 @@ function Calendar() {
         )}
       </div>
       <p className="lunar">{config.lunar}</p>
+      {config.verse?.text && (
+        <blockquote className="verse">
+          <p>“{config.verse.text}”</p>
+          <cite>{config.verse.ref}</cite>
+        </blockquote>
+      )}
     </div>
   )
 }

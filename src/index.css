@@ -431,8 +431,24 @@ p {
 
 .events {
   display: grid;
-  gap: 2rem;
-  align-content: space-evenly;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Hôn lễ một hàng, hai tiệc chung một hàng */
+.events article {
+  padding: 0 clamp(0.3rem, 2vw, 1rem);
+}
+
+.events article:first-child {
+  grid-column: 1 / -1;
+}
+
+.events article:nth-child(3) {
+  border-left: 1px solid var(--line);
 }
 
 .events p {
@@ -464,57 +480,125 @@ p {
   padding: 0.5rem 0;
 }
 
+/* Lịch: khung vòm như cửa sổ nhà thờ, viền vàng */
 .calendar {
+  --gold: #b08d4f;
+  --rose: #c45f74;
+  align-self: center;
   width: min(100%, 400px);
   margin: 0 auto;
+  padding: 2rem clamp(0.8rem, 4vw, 1.6rem) 1.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 200px 200px 10px 10px;
+  background: linear-gradient(#fff6e4, #fff 38%, #fff 70%, #fff4f5);
+  box-shadow:
+    inset 0 0 0 5px #fff,
+    inset 0 0 0 6px rgb(176 141 79 / 45%);
   text-align: center;
 }
 
+.calendar-cross {
+  display: block;
+  width: 110px;
+  margin: 0 auto 0.4rem;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.calendar-cross .cross {
+  fill: var(--gold);
+  stroke: none;
+}
+
+.calendar-cross .rays {
+  opacity: 0.65;
+}
+
 .calendar-title {
-  font-size: 1.3rem;
-  font-weight: 600;
+  color: var(--heading-color);
+  font-family: var(--heading);
+  font-size: 2.2rem;
+  line-height: 1.3;
 }
 
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin: 1rem 0;
+  margin: 0.8rem 0;
 }
 
 .calendar-grid > * {
   display: grid;
   place-items: center;
-  height: 2.7rem;
+  height: 2.5rem;
 }
 
 .calendar-head {
-  color: var(--muted);
-  font-size: 0.88rem;
+  margin-bottom: 0.3rem;
+  border-block: 1px solid rgb(176 141 79 / 45%);
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.calendar-grid > :nth-child(7n) {
+  color: var(--rose);
 }
 
 .calendar-day > * {
   grid-area: 1 / 1;
 }
 
-.calendar-party {
-  width: 2.2rem;
-  height: 2.2rem !important;
+.calendar-grid > .calendar-party {
+  width: 2.1rem;
+  height: 2.1rem;
   margin: auto;
-  border: 1.5px solid var(--sage);
+  border: 1px solid var(--gold);
   border-radius: 50%;
+  background: #fde7ea;
 }
 
-.calendar-day {
+.calendar-grid > .calendar-day {
   color: #fff;
+  font-weight: 600;
 }
 
 .calendar-day svg {
-  width: 2.7rem;
-  fill: var(--sage);
+  width: 2.8rem;
+  fill: var(--rose);
+  stroke: var(--gold);
+  stroke-width: 1;
+  overflow: visible;
 }
 
 .calendar-day span {
   transform: translateY(-2px);
+}
+
+.lunar {
+  font-size: 0.92rem;
+  text-wrap: balance;
+}
+
+.verse {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(176 141 79 / 45%);
+}
+
+.verse p {
+  font-style: italic;
+  text-wrap: balance;
+}
+
+.verse cite {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--gold);
+  font-size: 0.9rem;
+  font-style: normal;
 }
 
 /* Album */
@@ -903,23 +987,12 @@ p {
     font-size: 1.3rem;
   }
 
-  .couple,
-  .when-body {
+  .couple {
     grid-template-columns: 1fr 1fr;
   }
 
-  .when-body {
-    gap: 0;
-  }
-
-  .events {
-    padding-right: 2.5rem;
-  }
-
   .calendar {
-    padding-left: 2.5rem;
-    width: 100%;
-    max-width: 440px;
+    width: min(100%, 420px);
   }
 }
 
@@ -979,5 +1052,28 @@ p {
 
   .person .parents strong {
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .when {
+    padding-inline: 0.9rem;
+  }
+
+  .events article:not(:first-child) {
+    font-size: 0.85rem;
+  }
+
+  .events article:not(:first-child) h3 {
+    font-size: 1.1rem;
+  }
+
+  .events article:not(:first-child) .event-time {
+    font-size: 1.05rem;
+  }
+
+  .events article:not(:first-child) .event-time span {
+    display: block;
+    font-size: 0.8rem;
   }
 }
