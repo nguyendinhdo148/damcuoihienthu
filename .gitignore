@@ -1,0 +1,6 @@
+node_modules
+dist
+# Ảnh gốc rất nặng, chỉ đưa ảnh đã nén (public/anh) lên git
+anh-goc/**/*
+!anh-goc/*/
+!anh-goc/*/.gitkeep

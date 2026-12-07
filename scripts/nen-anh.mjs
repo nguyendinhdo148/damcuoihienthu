@@ -1,0 +1,131 @@
+// Nén toàn bộ ảnh trong anh-goc/ thành WebP nhiều kích thước ở public/anh/.
+// Tự chạy trước `npm run dev` và `npm run build`. Ảnh đã nén rồi thì bỏ qua.
+import { createHash } from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import sharp from 'sharp'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const SRC = path.join(ROOT, 'anh-goc')
+const OUT = path.join(ROOT, 'public/anh')
+const MANIFEST = path.join(ROOT, 'src/anh.json')
+
+const WIDTHS = [480, 960, 1600] // px: điện thoại, máy tính, xem phóng to
+const QUALITY = 78
+const VERSION = 1 // tăng lên để ép nén lại tất cả
+
+const IMAGE = /\.(jpe?g|png|webp|avif|tiff?)$/i
+const open = (file) => sharp(file, { limitInputPixels: false }).autoOrient()
+const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2) + 'MB'
+
+function listImages() {
+  if (!fs.existsSync(SRC)) return []
+  return fs
+    .readdirSync(SRC, { recursive: true })
+    .map((f) => f.replaceAll('\\', '/'))
+    .filter((f) => fs.statSync(path.join(SRC, f)).isFile())
+    .filter((f) => {
+      if (/\.hei[cf]$/i.test(f)) {
+        console.warn(`[ảnh] Bỏ qua ${f}: HEIC của iPhone chưa hỗ trợ, hãy đổi sang JPG.`)
+      }
+      return IMAGE.test(f)
+    })
+    .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }))
+}
+
+const files = listImages()
+if (files.length === 0) {
+  // Ví dụ: deploy từ git, nơi không có ảnh gốc. Dùng ảnh đã nén sẵn.
+  if (!fs.existsSync(MANIFEST)) fs.writeFileSync(MANIFEST, '{"album":[]}\n')
+  console.log('[ảnh] Không có ảnh gốc, giữ nguyên ảnh đã nén.')
+  process.exit(0)
+}
+
+fs.mkdirSync(OUT, { recursive: true })
+let previous = {}
+try {
+  previous = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))
+} catch {
+  // lần chạy đầu tiên
+}
+const cached = new Map(
+  [...(previous.album ?? []), ...Object.values(previous).filter((v) => v?.id)].map((e) => [e.id, e]),
+)
+
+const manifest = { album: [] }
+const keep = new Set()
+let before = 0
+let after = 0
+
+for (const file of files) {
+  const full = path.join(SRC, file)
+  const stat = fs.statSync(full)
+  before += stat.size
+
+  // Tên thư mục quyết định ảnh dùng ở đâu: bia, chu-re, co-dau, album, qr
+  const name = file.split('/')[0]
+  if (!['bia', 'chu-re', 'co-dau', 'album', 'qr'].includes(name)) {
+    console.warn(`[ảnh] Bỏ qua ${file}: hãy bỏ vào một trong các thư mục bia, chu-re, co-dau, album, qr.`)
+    continue
+  }
+  const inAlbum = name === 'album'
+  if (manifest[name] && !inAlbum) {
+    console.warn(`[ảnh] Bỏ qua ${file}: mục "${name}" chỉ dùng 1 ảnh.`)
+    continue
+  }
+
+  const isQr = !inAlbum && name === 'qr'
+  const id = createHash('sha1')
+    .update(`${file}|${stat.size}|${stat.mtimeMs}|${WIDTHS}|${QUALITY}|${VERSION}`)
+    .digest('hex')
+    .slice(0, 10)
+
+  let entry = cached.get(id)
+  const outputs = (e) => [...e.sizes.map((s) => s.file), ...(e.og ? [e.og] : [])]
+  if (!entry || !outputs(entry).every((f) => fs.existsSync(path.join(OUT, f)))) {
+    try {
+      const { width, height } = (await open(full).metadata()).autoOrient
+      const sizes = []
+      const targets = isQr ? [900] : WIDTHS
+      for (const w of new Set(targets.map((t) => Math.min(t, width)))) {
+        const out = `${id}-${w}.webp`
+        await open(full)
+          .resize({ width: w })
+          .webp({ quality: isQr ? 92 : QUALITY, effort: 5, smartSubsample: true })
+          .toFile(path.join(OUT, out))
+        sizes.push({ file: out, w })
+      }
+      const tiny = await open(full).resize({ width: 16 }).webp({ quality: 40 }).toBuffer()
+      entry = { id, w: width, h: height, sizes, blur: `data:image/webp;base64,${tiny.toString('base64')}` }
+      if (!inAlbum && name === 'bia') {
+        // Ảnh xem trước khi gửi link qua Zalo / Facebook
+        entry.og = `${id}-og.jpg`
+        await open(full)
+          .resize(1200, 630, { fit: 'cover', position: 'attention' })
+          .jpeg({ quality: 80, mozjpeg: true })
+          .toFile(path.join(OUT, entry.og))
+      }
+      console.log(`[ảnh] ${file}: ${mb(stat.size)}, đã nén`)
+    } catch (err) {
+      console.error(`[ảnh] Lỗi ở ${file}: ${err.message}`)
+      process.exitCode = 1
+      continue
+    }
+  }
+
+  for (const f of outputs(entry)) {
+    keep.add(f)
+    after += fs.statSync(path.join(OUT, f)).size
+  }
+  if (inAlbum) manifest.album.push(entry)
+  else manifest[name] = entry
+}
+
+// Dọn các bản nén của ảnh đã bị xóa hoặc thay thế
+if (!process.exitCode) {
+  for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, f))
+  const json = JSON.stringify(manifest, null, 1) + '\n'
+  if (!fs.existsSync(MANIFEST) || fs.readFileSync(MANIFEST, 'utf8') !== json) fs.writeFileSync(MANIFEST, json)
+  console.log(`[ảnh] ${files.length} ảnh: ${mb(before)} -> ${mb(after)} (gồm mọi kích thước)`)
+}

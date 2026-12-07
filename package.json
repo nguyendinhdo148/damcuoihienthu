@@ -1,0 +1,26 @@
+{
+  "name": "thiep-cuoi-thu",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "anh": "node scripts/nen-anh.mjs",
+    "predev": "npm run anh",
+    "dev": "vite",
+    "prebuild": "npm run anh",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/montecarlo": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.1"
+  }
+}
