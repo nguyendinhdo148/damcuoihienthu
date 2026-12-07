@@ -15,11 +15,21 @@ const formatDate = (iso) => {
   return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]}, ${pad(d)}.${pad(m)}.${y}`
 }
 const [year, month, day] = parseDate(config.date)
-// Các ngày tiệc khác trong cùng tháng, khoanh thêm trên lịch
-const partyDays = events
-  .map((e) => parseDate(e.date))
-  .filter(([y, m, d]) => y === year && m === month && d !== day)
-  .map(([, , d]) => d)
+// Các ngày tiệc khác trong cùng tháng, đánh dấu thêm trên lịch
+const parties = events
+  .map((e) => ({ ...e, ymd: parseDate(e.date) }))
+  .filter(({ ymd: [y, m, d] }) => y === year && m === month && d !== day)
+// Váy cưới = nhà gái, nơ = nhà trai
+const ICONS = {
+  gai: 'M9 2h2l1 2 1-2h2l-1 6 7 13c-6 2-12 2-18 0L10 8Z',
+  trai: 'M2 6l8 4h4l8-4v12l-8-4h-4l-8 4Z',
+}
+const PartyIcon = ({ name }) =>
+  ICONS[name] ? (
+    <svg className={`party-icon ${name}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
+  ) : null
 const formatPhone = (p) => p.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')
 
 // Tên khách lấy từ link: ...?khach=Anh Minh
@@ -205,6 +215,17 @@ function Countdown() {
   )
 }
 
+function DayCell({ date }) {
+  const party = parties.find((e) => e.ymd[2] === date)
+  if (!party) return <span>{date}</span>
+  return (
+    <span className="calendar-party" title={party.title}>
+      {date}
+      <PartyIcon name={party.icon} />
+    </span>
+  )
+}
+
 function Calendar() {
   const blanks = (new Date(year, month - 1, 1).getDay() + 6) % 7 // tuần bắt đầu từ Thứ Hai
   const total = new Date(year, month, 0).getDate()
@@ -238,12 +259,18 @@ function Calendar() {
               <span>{i + 1}</span>
             </strong>
           ) : (
-            <span key={i} className={partyDays.includes(i + 1) ? 'calendar-party' : undefined}>
-              {i + 1}
-            </span>
+            <DayCell key={i} date={i + 1} />
           ),
         )}
       </div>
+      <ul className="calendar-legend">
+        {parties.map((e) => (
+          <li key={e.title}>
+            <PartyIcon name={e.icon} />
+            {e.title} {e.ymd[2]}/{e.ymd[1]}
+          </li>
+        ))}
+      </ul>
       <p className="lunar">{config.lunar}</p>
       {config.verse?.text && (
         <blockquote className="verse">

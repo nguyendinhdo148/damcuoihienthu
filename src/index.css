@@ -565,6 +565,47 @@ p {
   font-weight: 600;
 }
 
+.calendar-party {
+  position: relative;
+}
+
+.party-icon {
+  width: 17px;
+  height: 17px;
+  padding: 2.5px;
+  border-radius: 50%;
+  background: var(--rose);
+  fill: #fff;
+}
+
+.party-icon.trai {
+  background: var(--sage);
+}
+
+.calendar-party .party-icon {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.2rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+
+.calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .calendar-day svg {
   width: 2.8rem;
   fill: var(--rose);

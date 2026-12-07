@@ -43,6 +43,7 @@ export default {
     },
     {
       title: 'Tiệc nhà gái',
+      icon: 'gai', // biểu tượng trên lịch: 'gai' (váy cưới), 'trai' (nơ)
       date: '2027-01-03',
       time: '11:00',
       place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
@@ -51,6 +52,7 @@ export default {
     },
     {
       title: 'Tiệc nhà trai',
+      icon: 'trai',
       date: '2027-01-10',
       time: '11:00',
       place: 'Khuôn viên nhà thờ Giáo xứ Tân Hưng',
