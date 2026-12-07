@@ -4,6 +4,7 @@ import images from './anh.json'
 import Slider3D from './Slider3D'
 
 const { groom, bride, events, rsvp } = config
+const showEmpty = config.showEmptyFrames
 const weddingTime = new Date(`${config.date}:00+07:00`).getTime()
 const [year, month, day] = config.date.slice(0, 10).split('-').map(Number)
 const weekday = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][
@@ -18,9 +19,9 @@ const guest = (new URLSearchParams(window.location.search).get('khach') ?? '').t
 
 function Photo({ image, alt, sizes, eager, className, contain, folder }) {
   if (!image) {
-    // Chỉ nhắc khi đang chạy dev, bản deploy thì ẩn
-    return import.meta.env.DEV && folder ? (
-      <div className={`placeholder ${className ?? ''}`}>Bỏ ảnh vào anh-goc/{folder}</div>
+    // Chưa có ảnh: hiện khung trống để giữ bố cục (bật / tắt ở config.showEmptyFrames)
+    return showEmpty && folder ? (
+      <div className={`placeholder ${className ?? ''}`}>{import.meta.env.DEV && `Bỏ ảnh vào anh-goc/${folder}`}</div>
     ) : null
   }
   return (
@@ -119,7 +120,7 @@ function Hero() {
 function Person({ person, title, folder, side }) {
   return (
     <article className="person">
-      {(images[folder] || import.meta.env.DEV) && (
+      {(images[folder] || showEmpty) && (
         <div className="person-frame">
           <Photo
             className="person-photo"
@@ -304,15 +305,15 @@ function Lightbox({ index, onChange, onClose }) {
   )
 }
 
-// Chưa có ảnh: khi chạy dev vẫn hiện slide với ô mẫu để xem hiệu ứng
+// Chưa có ảnh: vẫn hiện slide với ô mẫu để xem hiệu ứng
 function DemoSlider() {
   return (
     <Slider3D
       count={8}
       onOpen={() => {}}
       renderPhoto={(i) => (
-        <span className="slider-demo" style={{ '--tone': `${84 - (i % 4) * 7}%` }}>
-          Ảnh {i + 1}
+        <span className="slider-demo" style={{ '--tone': `${93 - (i % 4) * 3}%` }}>
+          {import.meta.env.DEV && `Ảnh ${i + 1}`}
         </span>
       )}
     />
@@ -323,14 +324,14 @@ function Album() {
   const [index, setIndex] = useState(null)
   const [showAll, setShowAll] = useState(false)
   const photos = images.album
-  if (!photos.length && !import.meta.env.DEV) return null
+  if (!photos.length && !showEmpty) return null
   return (
     <section className="album-section">
       <h2>Album ảnh cưới</h2>
       {photos.length === 0 ? (
         <>
           <DemoSlider />
-          <p className="album-more muted">Bỏ ảnh vào anh-goc/album</p>
+          {import.meta.env.DEV && <p className="album-more muted">Bỏ ảnh vào anh-goc/album</p>}
         </>
       ) : (
         <>
@@ -400,7 +401,7 @@ function Reply() {
           )}
         </ul>
       </div>
-      {(images.qr || import.meta.env.DEV) && (
+      {(images.qr || showEmpty) && (
         <div className="gift">
           <h2>Mừng cưới</h2>
           {images.qr ? (

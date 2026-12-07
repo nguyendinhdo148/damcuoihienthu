@@ -46,6 +46,10 @@ export default {
   // Khách xác nhận qua Zalo / gọi điện (không cần backend)
   rsvp: { zalo: '0855873979', deadline: '20/03/2026' },
 
+  // Mục nào chưa có ảnh (bìa, cô dâu, chú rể, album, QR) thì hiện khung trống.
+  // Đổi thành false để ẩn các mục đó.
+  showEmptyFrames: true,
+
   // File nhạc trong thư mục public/. Để '' nếu không dùng nhạc.
   music: 'nhac.mp3',
 }

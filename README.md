@@ -18,7 +18,7 @@ Bỏ ảnh gốc vào `anh-goc/`, nặng bao nhiêu cũng được. Ảnh tự n
 | `bia/` | 1 ảnh bìa, cũng là ảnh xem trước khi gửi link |
 | `chu-re/`, `co-dau/` | 1 ảnh mỗi người |
 | `album/` | Bao nhiêu ảnh cũng được, xếp theo tên file |
-| `qr/` | 1 ảnh QR mừng cưới (để trống là ẩn) |
+| `qr/` | 1 ảnh QR mừng cưới (ẩn khi trống: đặt `showEmptyFrames: false` trong `src/config.js`) |
 
 Tên file đặt tùy ý. Nhận JPG, PNG, WebP; ảnh HEIC của iPhone cần đổi sang JPG.
 
