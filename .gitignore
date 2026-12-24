@@ -4,3 +4,6 @@ dist
 anh-goc/**/*
 !anh-goc/*/
 !anh-goc/*/.gitkeep
+
+# Bản sao ảnh gốc cũ trước khi thay bằng ảnh đã chỉnh sửa
+anh-goc-cu

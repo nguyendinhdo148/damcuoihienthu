@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react'
+
+// Sổ album lật trang như sách thật.
+// pages: [bìa trước, trang 1, trang 2, ..., bìa sau] (ảnh dọc, mỗi trang là nửa một trang đôi)
+// Máy tính: hiện trang đôi, lật từng tờ. Điện thoại: hiện từng trang một.
+const TURN_MS = 900
+const AHEAD = 2 // tải trước bao nhiêu tờ quanh tờ đang xem
+
+const useSingle = () => {
+  const query = '(max-width: 700px)'
+  const [single, setSingle] = useState(() => matchMedia(query).matches)
+  useEffect(() => {
+    const mq = matchMedia(query)
+    const onChange = () => setSingle(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return single
+}
+
+export default function AlbumBook({ pages, renderPage, onZoom }) {
+  const single = useSingle()
+  const total = pages.length
+  // Mỗi tờ có mặt trước và mặt sau. Điện thoại: mỗi trang là một tờ, mặt sau để trống.
+  const leaves = single
+    ? pages.map((_, i) => [i, null])
+    : Array.from({ length: Math.ceil(total / 2) }, (_, k) => [2 * k, 2 * k + 1 < total ? 2 * k + 1 : null])
+  const max = single ? leaves.length - 1 : leaves.length
+
+  const [turned, setTurned] = useState(0) // số tờ đã lật sang trái
+  const [moving, setMoving] = useState(null) // tờ đang lật, nằm trên cùng
+  const seen = useRef(new Set())
+  const touchX = useRef(null)
+  const timer = useRef(0)
+
+  // Đổi giữa điện thoại / máy tính: giữ đúng trang đang xem
+  const last = useRef(single)
+  useEffect(() => {
+    if (last.current === single) return
+    last.current = single
+    setTurned((t) => (single ? Math.max(0, Math.min(2 * t - 1, total - 1)) : Math.ceil(t / 2)))
+  }, [single, total])
+
+  const go = (step) => {
+    const next = Math.max(0, Math.min(max, turned + step))
+    if (next === turned) return
+    setMoving(step > 0 ? turned : next)
+    setTurned(next)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setMoving(null), TURN_MS)
+  }
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  // Trang đang xem (để phóng to và đếm trang)
+  const current = single ? turned : Math.min(Math.max(2 * turned - 1, 0), total - 1)
+  const label =
+    current === 0 ? 'Bìa' : current === total - 1 ? 'Bìa sau' : single || turned === 0 ? `Trang ${current}` : `Trang ${current} – ${current + 1}`
+
+  // Chỉ dựng ảnh của các tờ gần đó, tờ đã xem thì giữ lại
+  for (let k = turned - AHEAD; k <= turned + AHEAD; k++) if (k >= 0 && k < leaves.length) seen.current.add(`${single}-${k}`)
+
+  const face = (page, side, k) => (
+    <div className={`book-face ${side} ${page === 0 ? 'is-cover' : ''} ${page === total - 1 ? 'is-back' : ''}`}>
+      {page !== null && seen.current.has(`${single}-${k}`) && renderPage(page)}
+    </div>
+  )
+
+  const shift = single ? 0 : turned === 0 ? -25 : turned === max ? 25 : 0
+
+  return (
+    <div className="book-wrap">
+      <div
+        className={`book ${single ? 'single' : ''}`}
+        style={{
+          '--shift': `${shift}%`,
+          '--shadow-left': shift < 0 ? '50%' : '0%',
+          '--shadow-right': shift > 0 ? '50%' : '0%',
+        }}
+        onClick={(e) => {
+          const box = e.currentTarget.getBoundingClientRect()
+          const x = (e.clientX - box.left) / box.width
+          go(x < (single ? 0.35 : 0.5) ? -1 : 1)
+        }}
+        onTouchStart={(e) => (touchX.current = e.touches.length === 1 ? e.touches[0].clientX : null)}
+        onTouchEnd={(e) => {
+          if (touchX.current === null) return
+          const dx = e.changedTouches[0].clientX - touchX.current
+          touchX.current = null
+          if (Math.abs(dx) > 40) {
+            e.preventDefault() // không tính là bấm
+            go(dx < 0 ? 1 : -1)
+          }
+        }}
+        role="group"
+        aria-roledescription="sổ album"
+        aria-label={`Sổ album cưới, ${label}`}
+      >
+        {leaves.map(([front, back], k) => (
+          <div
+            key={`${single}-${k}`}
+            className={`book-leaf ${k < turned ? 'turned' : ''}`}
+            style={{ zIndex: moving === k ? 1000 : k < turned ? k + 1 : leaves.length - k }}
+            aria-hidden={single ? k !== turned : k !== turned && k !== turned - 1}
+          >
+            {face(front, 'front', k)}
+            {!single && face(back, 'back', k)}
+          </div>
+        ))}
+      </div>
+
+      <div className="slider-controls book-controls">
+        <button onClick={() => go(-1)} disabled={turned === 0} aria-label="Trang trước">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <span className="book-count" aria-live="polite">{label}</span>
+        <button onClick={() => go(1)} disabled={turned === max} aria-label="Trang sau">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+        <button onClick={() => onZoom(current)} aria-label="Xem phóng to">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+        </button>
+      </div>
+      <p className="book-hint muted">Chạm vào trang hoặc vuốt để lật</p>
+    </div>
+  )
+}

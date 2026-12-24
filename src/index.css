@@ -1118,3 +1118,241 @@ p {
     font-size: 0.8rem;
   }
 }
+
+/* Dòng chữ nhỏ phía trên tiêu đề */
+.eyebrow {
+  margin-bottom: 0.1rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.34em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Save the date: hai bảng khung titan bạc bo tròn, như bản in thật */
+.save-date h2 {
+  margin-bottom: clamp(1.8rem, 4vw, 3rem);
+}
+
+.boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  justify-content: center;
+  gap: clamp(14px, 6vw, 72px);
+}
+
+.board {
+  --rose: #c45f74;
+  margin: 0;
+  text-align: center;
+}
+
+.board-frame {
+  display: block;
+  width: 100%;
+  padding: clamp(4px, 0.9vw, 9px);
+  border: 0;
+  border-radius: clamp(10px, 1.8vw, 20px);
+  background: linear-gradient(145deg, #fdfdfd, #c3c7cc 22%, #f5f6f7 46%, #a4a9af 72%, #eceef0);
+  box-shadow:
+    0 1px 2px rgb(60 72 64 / 22%),
+    0 20px 44px rgb(60 72 64 / 22%);
+  transform: rotate(-2deg);
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.6s;
+}
+
+.board:nth-child(2) .board-frame {
+  transform: rotate(2deg);
+}
+
+.board-frame img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: clamp(6px, 1.2vw, 13px);
+}
+
+.board figcaption {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  margin-top: clamp(1rem, 2.5vw, 1.6rem);
+}
+
+.board figcaption strong {
+  color: var(--heading-color);
+  font-family: var(--script);
+  font-size: clamp(1.45rem, 1rem + 2vw, 2.2rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.board figcaption span {
+  color: var(--muted);
+  font-size: clamp(0.72rem, 0.6rem + 0.6vw, 0.95rem);
+}
+
+.board .party-icon {
+  width: 22px;
+  height: 22px;
+  padding: 3.5px;
+  margin-bottom: 0.2rem;
+}
+
+@media (hover: hover) {
+  .board-frame:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+      0 1px 2px rgb(60 72 64 / 22%),
+      0 30px 60px rgb(60 72 64 / 28%);
+  }
+}
+
+/* Sổ album lật trang */
+.book-section {
+  padding: 0 16px var(--space);
+  overflow: hidden;
+}
+
+.book-section h2 {
+  margin-bottom: clamp(1.6rem, 4vw, 2.6rem);
+}
+
+.book-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+
+.book {
+  --turn: 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+  position: relative;
+  width: min(940px, 94vw, calc(76svh * 1.4287));
+  aspect-ratio: 5906 / 4134;
+  perspective: 2600px;
+  transform: translateX(var(--shift));
+  transition: transform var(--turn);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book.single {
+  width: min(440px, 84vw, calc(70svh * 0.7143));
+  aspect-ratio: 2953 / 4134;
+  perspective: 1800px;
+}
+
+.book-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--turn);
+}
+
+.book.single .book-leaf {
+  left: 0;
+  width: 100%;
+}
+
+.book-leaf.turned {
+  transform: rotateY(-180deg);
+}
+
+.book-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Một lớp bóng dưới phần trang đang mở (bìa đóng: chỉ nửa phải, bìa sau: nửa trái) */
+.book::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--shadow-left, 0%);
+  right: var(--shadow-right, 0%);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 3px rgb(60 72 64 / 18%),
+    0 22px 46px rgb(60 72 64 / 22%);
+  transition:
+    left var(--turn),
+    right var(--turn);
+}
+
+.book-face.back {
+  border-radius: 4px 0 0 4px;
+  transform: rotateY(180deg);
+}
+
+.book.single .book-face {
+  border-radius: 4px;
+}
+
+.book-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+}
+
+/* Bóng gáy sách và ánh sáng mép giấy */
+.book-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(40 30 32 / 22%), rgb(40 30 32 / 6%) 4%, transparent 11%, transparent 95%, rgb(255 255 255 / 30%));
+  pointer-events: none;
+}
+
+.book-face.back::after {
+  background: linear-gradient(270deg, rgb(40 30 32 / 22%), rgb(40 30 32 / 6%) 4%, transparent 11%, transparent 95%, rgb(255 255 255 / 30%));
+}
+
+.book-face.is-cover::after,
+.book-face.is-back::after {
+  background: linear-gradient(90deg, rgb(0 0 0 / 14%), transparent 3%);
+}
+
+.book-face.back.is-back::after {
+  background: linear-gradient(270deg, rgb(0 0 0 / 14%), transparent 3%);
+}
+
+.book-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-count {
+  min-width: 8.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.book-hint {
+  margin-top: -0.4rem;
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .book-leaf,
+  .board-frame {
+    transition: none;
+  }
+}

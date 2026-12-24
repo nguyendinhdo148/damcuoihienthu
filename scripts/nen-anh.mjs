@@ -15,6 +15,10 @@ const WIDTHS = [480, 960, 1600] // px: điện thoại, máy tính, xem phóng t
 const QUALITY = 78
 const VERSION = 1 // tăng lên để ép nén lại tất cả
 
+// Thư mục nhiều ảnh (danh sách) và thư mục chỉ 1 ảnh
+const LISTS = ['album', 'album_ngang', 'so-album', 'save-the-date']
+const SINGLES = ['bia', 'chu-re', 'co-dau']
+
 const IMAGE = /\.(jpe?g|png|webp|avif|tiff?)$/i
 const open = (file) => sharp(file, { limitInputPixels: false }).autoOrient()
 const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2) + 'MB'
@@ -37,7 +41,7 @@ function listImages() {
 const files = listImages()
 if (files.length === 0) {
   // Ví dụ: deploy từ git, nơi không có ảnh gốc. Dùng ảnh đã nén sẵn.
-  if (!fs.existsSync(MANIFEST)) fs.writeFileSync(MANIFEST, '{"album":[],"album_ngang":[]}\n')
+  if (!fs.existsSync(MANIFEST)) fs.writeFileSync(MANIFEST, JSON.stringify(Object.fromEntries(LISTS.map((l) => [l, []]))) + '\n')
   console.log('[ảnh] Không có ảnh gốc, giữ nguyên ảnh đã nén.')
   process.exit(0)
 }
@@ -53,7 +57,7 @@ const cached = new Map(
   Object.values(previous).flat().filter((e) => e?.id).map((e) => [e.id, e]),
 )
 
-const manifest = { album: [], album_ngang: [] }
+const manifest = Object.fromEntries(LISTS.map((l) => [l, []]))
 const keep = new Set()
 let before = 0
 let after = 0
@@ -63,13 +67,13 @@ for (const file of files) {
   const stat = fs.statSync(full)
   before += stat.size
 
-  // Tên thư mục quyết định ảnh dùng ở đâu: bia, chu-re, co-dau, album, album_ngang
+  // Tên thư mục quyết định ảnh dùng ở đâu
   const name = file.split('/')[0]
-  if (!['bia', 'chu-re', 'co-dau', 'album', 'album_ngang'].includes(name)) {
-    console.warn(`[ảnh] Bỏ qua ${file}: hãy bỏ vào một trong các thư mục bia, chu-re, co-dau, album, album_ngang.`)
+  if (![...SINGLES, ...LISTS].includes(name)) {
+    console.warn(`[ảnh] Bỏ qua ${file}: hãy bỏ vào một trong các thư mục ${[...SINGLES, ...LISTS].join(', ')}.`)
     continue
   }
-  const inAlbum = name === 'album' || name === 'album_ngang'
+  const inAlbum = LISTS.includes(name)
   if (manifest[name] && !inAlbum) {
     console.warn(`[ảnh] Bỏ qua ${file}: mục "${name}" chỉ dùng 1 ảnh.`)
     continue
@@ -125,7 +129,10 @@ for (const file of files) {
 
 // Dọn các bản nén của ảnh đã bị xóa hoặc thay thế
 if (!process.exitCode) {
-  for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, f))
+  // Chỉ xóa file .webp / .jpg do script tạo ra, không đụng thư mục hay file khác
+  for (const f of fs.readdirSync(OUT, { withFileTypes: true })) {
+    if (f.isFile() && /\.(webp|jpg)$/.test(f.name) && !keep.has(f.name)) fs.unlinkSync(path.join(OUT, f.name))
+  }
   const json = JSON.stringify(manifest, null, 1) + '\n'
   if (!fs.existsSync(MANIFEST) || fs.readFileSync(MANIFEST, 'utf8') !== json) fs.writeFileSync(MANIFEST, json)
   console.log(`[ảnh] ${files.length} ảnh: ${mb(before)} -> ${mb(after)} (gồm mọi kích thước)`)

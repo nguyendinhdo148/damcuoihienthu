@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import config from './config'
 import images from './anh.json'
 import Slider3D from './Slider3D'
+import AlbumBook from './AlbumBook'
 
 const { groom, bride, events, rsvp } = config
 const showEmpty = config.showEmptyFrames
@@ -403,6 +404,65 @@ function Album({ photos, wide }) {
   )
 }
 
+// Bảng "Save the date" của từng buổi tiệc (anh-goc/save-the-date).
+// Tên file chứa ngày-tháng, ví dụ 1-nha-gai-03-01.jpg, để ghép với buổi tiệc trong config.
+function SaveTheDate() {
+  const [index, setIndex] = useState(null)
+  const boards = images['save-the-date'] ?? []
+  if (!boards.length) return null
+  const eventOf = (image) => {
+    const m = image.id.match(/(\d{2})-(\d{2})-[0-9a-f]{8}$/)
+    return m && events.find((e) => e.date.endsWith(`-${m[2]}-${m[1]}`))
+  }
+  return (
+    <section className="section save-date">
+      <p className="eyebrow">Save the date</p>
+      <h2>Hẹn ngày chung vui</h2>
+      <div className="boards">
+        {boards.map((image, i) => {
+          const e = eventOf(image)
+          return (
+            <figure key={image.id} className="board">
+              <button className="board-frame" onClick={() => setIndex(i)} aria-label={`Xem lớn bảng ${e?.title ?? i + 1}`}>
+                <Photo image={image} alt={`Save the date ${bride.name} và ${groom.name}${e ? `, ${e.title}` : ''}`} sizes="(min-width: 860px) 400px, 44vw" />
+              </button>
+              {e && (
+                <figcaption>
+                  <PartyIcon name={e.icon} />
+                  <strong>{e.title}</strong>
+                  <span>
+                    {e.time} · {formatDate(e.date)}
+                  </span>
+                </figcaption>
+              )}
+            </figure>
+          )
+        })}
+      </div>
+      {index !== null && <Lightbox photos={boards} index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
+    </section>
+  )
+}
+
+// Sổ album lật trang (anh-goc/so-album): bìa trước, các trang, bìa sau
+function Book() {
+  const [index, setIndex] = useState(null)
+  const pages = images['so-album'] ?? []
+  if (pages.length < 2) return null
+  return (
+    <section className="book-section">
+      <p className="eyebrow">Our wedding album</p>
+      <h2>Lật từng trang kỷ niệm</h2>
+      <AlbumBook
+        pages={pages}
+        onZoom={setIndex}
+        renderPage={(i) => <Photo image={pages[i]} alt={`Trang album ${i}`} sizes="(max-width: 700px) 86vw, 470px" />}
+      />
+      {index !== null && <Lightbox photos={pages} index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
+    </section>
+  )
+}
+
 function Reply() {
   return (
     <section className="section reply">
@@ -457,8 +517,10 @@ export default function App() {
       <main inert={stage === 'closed'}>
         <Hero />
         <Couple />
+        <SaveTheDate />
         <When />
         <Album photos={images.album} />
+        <Book />
         <Reply />
         <Album photos={images.album_ngang ?? []} wide />
         <footer className="footer flowers">
