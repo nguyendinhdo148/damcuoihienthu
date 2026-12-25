@@ -340,7 +340,7 @@ p {
 
 /* Phóng to ảnh cô dâu: đổi số scale để to nhỏ */
 .person-arch.co-dau img {
-  transform: translateY(3%) scale(2.6); /* 3%: nhích xuống, tăng số này để xuống nhiều hơn */
+  transform: translateY(18%) scale(2.4); /* 18%: nhích xuống, tăng số này để xuống nhiều hơn */
   transform-origin: 46% 60%; /* số đầu nhỏ hơn: cô dâu sang phải */
 }
 
