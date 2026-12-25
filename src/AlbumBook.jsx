@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 // pages: [bìa trước, trang 1, trang 2, ..., bìa sau] (ảnh dọc, mỗi trang là nửa một trang đôi)
 // Máy tính: hiện trang đôi, lật từng tờ. Điện thoại: hiện từng trang một.
 const TURN_MS = 900
-const AHEAD = 2 // tải trước bao nhiêu tờ quanh tờ đang xem
+// Chỉ dựng các tờ quanh tờ đang mở, tờ xa thì bỏ hẳn (cả ảnh lẫn lớp 3D)
+// để điện thoại không hết RAM. Ảnh trang 1600px giải mã ra ~14MB mỗi trang.
+const AHEAD = 2 // số tờ phía trước được tải sẵn
 
 const useSingle = () => {
   const query = '(max-width: 700px)'
@@ -29,7 +31,6 @@ export default function AlbumBook({ pages, renderPage, onZoom }) {
 
   const [turned, setTurned] = useState(0) // số tờ đã lật sang trái
   const [moving, setMoving] = useState(null) // tờ đang lật, nằm trên cùng
-  const seen = useRef(new Set())
   const touchX = useRef(null)
   const timer = useRef(0)
 
@@ -56,12 +57,13 @@ export default function AlbumBook({ pages, renderPage, onZoom }) {
   const label =
     current === 0 ? 'Bìa' : current === total - 1 ? 'Bìa sau' : single || turned === 0 ? `Trang ${current}` : `Trang ${current} – ${current + 1}`
 
-  // Chỉ dựng ảnh của các tờ gần đó, tờ đã xem thì giữ lại
-  for (let k = turned - AHEAD; k <= turned + AHEAD; k++) if (k >= 0 && k < leaves.length) seen.current.add(`${single}-${k}`)
+  // Tờ đã lật nằm bên trái: máy tính cần 2 tờ (tờ đang thấy và tờ dưới nó để lật lại),
+  // điện thoại chỉ cần 1 tờ (tờ đã lật thì ẩn)
+  const near = (k) => k >= turned - (single ? 1 : 2) && k <= turned + AHEAD
 
-  const face = (page, side, k) => (
+  const face = (page, side) => (
     <div className={`book-face ${side} ${page === 0 ? 'is-cover' : ''} ${page === total - 1 ? 'is-back' : ''}`}>
-      {page !== null && seen.current.has(`${single}-${k}`) && renderPage(page)}
+      {page !== null && renderPage(page)}
     </div>
   )
 
@@ -95,17 +97,19 @@ export default function AlbumBook({ pages, renderPage, onZoom }) {
         aria-roledescription="sổ album"
         aria-label={`Sổ album cưới, ${label}`}
       >
-        {leaves.map(([front, back], k) => (
+        {leaves.map(([front, back], k) =>
+          near(k) && (
           <div
             key={`${single}-${k}`}
             className={`book-leaf ${k < turned ? 'turned' : ''}`}
             style={{ zIndex: moving === k ? 1000 : k < turned ? k + 1 : leaves.length - k }}
             aria-hidden={single ? k !== turned : k !== turned && k !== turned - 1}
           >
-            {face(front, 'front', k)}
-            {!single && face(back, 'back', k)}
+            {face(front, 'front')}
+            {!single && face(back, 'back')}
           </div>
-        ))}
+          ),
+        )}
       </div>
 
       <div className="slider-controls book-controls">

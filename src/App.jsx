@@ -394,7 +394,16 @@ function Album({ photos, wide }) {
             viewing={index}
             onOpen={setIndex}
             renderPhoto={(i, kind) => (
-              <Photo image={photos[i]} alt="" sizes={wide ? (kind === 'lens' ? '(min-width: 700px) 520px, 70vw' : '330px') : kind === 'lens' ? '300px' : '220px'} />
+              // Ảnh nhỏ trên điện thoại: chọn bản 480px thay vì 960px, đỡ RAM rất nhiều
+              <Photo
+                image={photos[i]}
+                alt=""
+                sizes={
+                  wide
+                    ? kind === 'lens' ? '(min-width: 700px) 520px, 70vw' : '(max-width: 700px) 160px, 330px'
+                    : kind === 'lens' ? '(max-width: 700px) 240px, 300px' : '(max-width: 700px) 150px, 220px'
+                }
+              />
             )}
           />
         </>
@@ -456,7 +465,7 @@ function Book() {
       <AlbumBook
         pages={pages}
         onZoom={setIndex}
-        renderPage={(i) => <Photo image={pages[i]} alt={`Trang album ${i}`} sizes="(max-width: 700px) 86vw, 470px" />}
+        renderPage={(i) => <Photo image={pages[i]} alt={`Trang album ${i}`} sizes="(max-width: 700px) 320px, 470px" />}
       />
       {index !== null && <Lightbox photos={pages} index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
     </section>
