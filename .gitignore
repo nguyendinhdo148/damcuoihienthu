@@ -7,3 +7,5 @@ anh-goc/**/*
 
 # Bản sao ảnh gốc cũ trước khi thay bằng ảnh đã chỉnh sửa
 anh-goc-cu
+# Ảnh gốc không được để trong public/ (sẽ bị đưa lên web)
+public/anh/album hien thu
