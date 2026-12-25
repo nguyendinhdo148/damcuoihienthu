@@ -1356,3 +1356,68 @@ p {
     transition: none;
   }
 }
+
+/* Chữ cảm ơn trên bìa sau sổ album. Cỡ chữ theo bề ngang trang (cqw) để co giãn cùng sổ. */
+.book-face.is-back {
+  container-type: size;
+}
+
+.book-thanks {
+  position: absolute;
+  inset: 6cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  color: #f3efe9;
+  text-align: center;
+}
+
+.book-thanks::before {
+  content: '';
+  position: absolute;
+  inset: 1.6cqw;
+  border: 1px solid rgb(255 255 255 / 18%);
+  pointer-events: none;
+}
+
+.book-thanks-eyebrow {
+  font-size: 2.6cqw;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.book-thanks-title {
+  margin: 1cqw 0 4cqw;
+  font-family: var(--heading);
+  font-size: 19cqw;
+  line-height: 1.05;
+}
+
+.book-thanks-text {
+  font-size: 3.7cqw;
+  line-height: 1.75;
+  opacity: 0.92;
+}
+
+.book-thanks-line {
+  width: 18cqw;
+  height: 1px;
+  margin: 7cqw 0 5cqw;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+}
+
+.book-thanks-names {
+  font-family: var(--script);
+  font-size: 8.5cqw;
+  line-height: 1.2;
+}
+
+.book-thanks-date {
+  margin-top: 2cqw;
+  font-size: 3cqw;
+  letter-spacing: 0.3em;
+  opacity: 0.75;
+}

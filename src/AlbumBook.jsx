@@ -20,7 +20,8 @@ const useSingle = () => {
   return single
 }
 
-export default function AlbumBook({ pages, renderPage, onZoom }) {
+// backCover: chữ đặt lên bìa sau (trang cuối)
+export default function AlbumBook({ pages, renderPage, onZoom, backCover }) {
   const single = useSingle()
   const total = pages.length
   // Mỗi tờ có mặt trước và mặt sau. Điện thoại: mỗi trang là một tờ, mặt sau để trống.
@@ -64,6 +65,7 @@ export default function AlbumBook({ pages, renderPage, onZoom }) {
   const face = (page, side) => (
     <div className={`book-face ${side} ${page === 0 ? 'is-cover' : ''} ${page === total - 1 ? 'is-back' : ''}`}>
       {page !== null && renderPage(page)}
+      {page === total - 1 && backCover}
     </div>
   )
 

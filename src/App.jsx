@@ -466,6 +466,26 @@ function Book() {
         pages={pages}
         onZoom={setIndex}
         renderPage={(i) => <Photo image={pages[i]} alt={`Trang album ${i}`} sizes="(max-width: 700px) 320px, 470px" />}
+        backCover={
+          <div className="book-thanks">
+            <p className="book-thanks-eyebrow">Thank you</p>
+            <p className="book-thanks-title">Cảm ơn</p>
+            <p className="book-thanks-text">
+              {guest || 'quý khách'} đã cùng chúng tôi
+              <br />
+              lật lại những trang kỷ niệm
+              <br />
+              và chung vui trong ngày trọng đại
+            </p>
+            <span className="book-thanks-line" aria-hidden="true" />
+            <p className="book-thanks-names">
+              {bride.name} &amp; {groom.name}
+            </p>
+            <p className="book-thanks-date">
+              {pad(day)} · {pad(month)} · {year}
+            </p>
+          </div>
+        }
       />
       {index !== null && <Lightbox photos={pages} index={index} onChange={setIndex} onClose={() => setIndex(null)} />}
     </section>
