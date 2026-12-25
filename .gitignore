@@ -9,3 +9,6 @@ anh-goc/**/*
 anh-goc-cu
 # Ảnh gốc không được để trong public/ (sẽ bị đưa lên web)
 public/anh/album hien thu
+
+# Ảnh tạm không hiện trên thiệp (đã có trong sổ album hoặc trong slide)
+anh-goc-an
