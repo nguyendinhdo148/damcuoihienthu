@@ -27,6 +27,9 @@ export default {
   // Ngày giờ hôn lễ, dùng cho đếm ngược và lịch (giờ Việt Nam)
   date: '2027-01-02T04:45',
 
+  // Ngày ghi trên bìa sau sổ album (năm-tháng-ngày)
+  backCoverDate: '2027-01-03',
+
   // Câu Kinh Thánh dưới lịch. Để text: '' nếu không dùng.
   verse: { text: 'Sự gì Thiên Chúa đã kết hợp, loài người không được phân ly', ref: 'Mt 19,6' },
 

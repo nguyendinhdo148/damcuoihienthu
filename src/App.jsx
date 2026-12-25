@@ -482,7 +482,7 @@ function Book() {
               {bride.name} &amp; {groom.name}
             </p>
             <p className="book-thanks-date">
-              {pad(day)} · {pad(month)} · {year}
+              {parseDate(config.backCoverDate ?? config.date).reverse().map(pad).join(' · ')}
             </p>
           </div>
         }
